@@ -65,7 +65,7 @@ void *isr80h_command6_process_load_start(struct interrupt_frame *frame)
 	if (ret < 0)
 		goto out;
 
-	ret = task_load(filepath, &tsk);
+	ret = task_load(&tsk, filepath);
 	if (ret < 0)
 		goto out;
 	
@@ -94,7 +94,7 @@ void *isr80h_command7_invake_system_command(struct interrupt_frame *frame)
 
 	program_name = root_command_argument->argument;
 	strncpy(filepath + 3, program_name, KERNEL_MAX_PATH - 3);
-	ret = task_load(filepath, &tsk);
+	ret = task_load(&tsk, filepath);
 	if (ret < 0)
 		goto out;
 

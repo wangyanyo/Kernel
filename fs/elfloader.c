@@ -1,11 +1,12 @@
 #include <stdbool.h>
 
+#include "asm-x86/paging.h"
+
 #include "kernel/elfloader.h"
 #include "kernel/file.h"
 #include "kernel/status.h"
 #include "kernel/string.h"
 #include "kernel/kheap.h"
-#include "kernel/paging.h"
 #include "kernel/kernel.h"
 #include "kernel/config.h"
 #include "kernel/elf.h"
@@ -187,7 +188,7 @@ struct elf_file *elf_file_new()
 	return (struct elf_file *)kzalloc(sizeof(struct elf_file));
 }
 
-int elf_load(const char* filename, struct elf_file** file_out)
+int elf_load(struct elf_file** file_out, const char* filename)
 {
 	int res = 0;
 	struct elf_file *elf_file = NULL;

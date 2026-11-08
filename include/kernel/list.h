@@ -4,6 +4,8 @@
 #include "poison.h"
 #include "kernel.h"
 
+#define prefetch(x) __builtin_prefetch(x)
+
 struct list_head {
 	struct list_head *next, *prev;
 };

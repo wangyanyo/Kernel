@@ -55,7 +55,7 @@ void *elf_phdr_phys_address(struct elf_file *file, struct elf32_phdr* phdr);
 void elf_file_free(struct elf_file *elf_file);
 struct elf_file *elf_file_new();
 
-int elf_load(const char* filename, struct elf_file** file_out);
+int elf_load(struct elf_file** file_out, const char* filename);
 void elf_close(struct elf_file* file);
 
 #endif

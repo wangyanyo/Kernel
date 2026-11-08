@@ -2,11 +2,11 @@
 #include "asm-x86/io.h"
 #include "asm-x86/gdt.h"
 #include "asm-x86/tss.h"
+#include "asm-x86/paging.h"
 
 #include "kernel/kernel.h"
 #include "kernel/print.h"
 #include "kernel/kheap.h"
-#include "kernel/paging.h"
 #include "kernel/pparser.h"
 #include "kernel/disk.h"
 #include "kernel/streamer.h"
@@ -18,7 +18,7 @@
 #include "kernel/isr80h.h"
 #include "kernel/keyboard.h"
 
-struct paging_4gb_chunk *kernel_chunk = 0;
+pgd_t kernel_pgd = NULL;
 
 struct tss tss;
 struct gdt gdt_real[KERNEL_TOTAL_GDT_SEGMENTS];
@@ -34,7 +34,7 @@ struct gdt_structured gdt_structured[KERNEL_TOTAL_GDT_SEGMENTS] = {
 void kernel_page()
 {
 	kernel_register();
-	paging_switch(kernel_chunk);
+	paging_switch(kernel_pgd);
 }
 
 void kernel_test()
@@ -43,7 +43,7 @@ void kernel_test()
 
 	/* test *********************************************************/
 	char* ptr = kzalloc(4096); 
-    	paging_set(paging_4gb_chunk_get_directory(kernel_chunk), (void*)0x1000, (uint32_t)ptr | PAGING_ACCESS_FROM_ALL | PAGING_IS_PRESENT | PAGING_IS_WRITEABLE);
+    	paging_set(kernel_pgd, (void*)0x1000, (uint32_t)ptr | PAGING_ACCESS_FROM_ALL | PAGING_IS_PRESENT | PAGING_IS_WRITEABLE);
 	/***************************************************************/
 
 	/* test *********************************************************/
@@ -137,9 +137,9 @@ void kernel_main()
 	/* 加载tss*/
 	tss_load(0x28);
 
-	kernel_chunk = paging_new_4gb_chunk(PAGING_IS_WRITEABLE | PAGING_IS_PRESENT | PAGING_ACCESS_FROM_ALL);
+	kernel_pgd = paging_new_pgd(PAGING_IS_WRITEABLE | PAGING_IS_PRESENT | PAGING_ACCESS_FROM_ALL);
 
-	paging_switch(kernel_chunk);
+	paging_switch(kernel_pgd);
 
 	enable_paging();
 
@@ -148,10 +148,10 @@ void kernel_main()
 	isr80h_register_commands();
 
 	struct task_struct *tsk = NULL;
-	int res = task_load("0:/shell.elf", &tsk);
+	int res = task_load(&tsk, "0:/shell.elf");
 	if (res < 0)
 		panic("Failed to load shell.elf\n");
-	
+
 	// kernel_test();
 
 	task_run_first_ever_task();

@@ -1,10 +1,10 @@
 [BITS 32]
 section .asm
 
-global paging_load_directory
+global paging_load_pgd
 global enable_paging
 
-paging_load_directory:
+paging_load_pgd:
         push ebp
         mov ebp, esp
         mov eax, [ebp+8]

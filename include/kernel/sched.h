@@ -1,15 +1,12 @@
 #ifndef __KERNEL_SCHED_H
 #define __KERNEL_SCHED_H
 
+#include "asm-x86/paging.h"
+
 #include "sched.h"
 #include "config.h"
-#include "paging.h"
 #include "list.h"
-
-typedef enum {
-	TASK_FILETYPE_ELF,
-	TASK_FILETYPE_BINARY,
-} TASK_FILETYPE;
+#include "mm_types.h"
 
 struct interrupt_frame;
 
@@ -29,11 +26,6 @@ struct registers {
 	uint32_t ss;
 };
 
-struct vm_area_struct {
-	void *ptr;
-	size_t size;
-};
-
 struct command_argument {
 	char argument[512];
 	struct command_argument *next;
@@ -44,28 +36,21 @@ struct task_argument {
 	char **argv;
 };
 
+struct sched_entity {
+	struct list_head node;
+};
+
 struct task_struct {
 
 	uint16_t id;
 
-	char filename[KERNEL_MAX_PATH];
-
-	struct vm_area_struct vm_area[KERNEL_MAX_PROGRAM_ALLOCATIONS];
-
-	TASK_FILETYPE filetype;
-	union {
-		void *ptr;
-		struct elf_file *elf_file;
-	};
-	uint32_t size;
-
 	void *stack;
 
-	struct paging_4gb_chunk *page_directory;
+	struct mm_struct *mm;
 
 	struct registers registers;
 
-	struct list_head list;
+	struct sched_entity se;
 
 	struct keyboard_buffer {
 		char buffer[KERNEL_KEYBOARD_BUFFER_SIZE];
@@ -86,8 +71,8 @@ int task_switch(struct task_struct *task);
 void task_next();
 int task_page();
 int task_run_first_ever_task();
-int task_load(char *filename, struct task_struct **tsk);
-int task_terminate(struct task_struct *tsk);
+int task_load(struct task_struct **tsk, char *filename);
+void task_terminate(struct task_struct *tsk);
 
 void *task_malloc(struct task_struct *tsk, size_t size);
 void task_free(struct task_struct *tsk, void *ptr);
