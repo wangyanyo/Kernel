@@ -1,0 +1,26 @@
+之前没有给页表中的第一个页表项设置成无效页，导致内核访问空指针没有报缺页异常；
+但是修复该问题后，出现了一个新的问题：
+用户程序访问了0~4KB的区域-> 触发了缺页异常-> 用户进程终止-> 当前内核中没有其他进程，所以触发了panic；
+但是在我的预期中，用户程序是不会访问低地址的，所以这是一个bug；
+
+我通过两次实验，证明了并不是内核初始化的代码触发的该异常：
+	实验一：gdb打断点到task_run_first_ever_task，执行continue，没有发生panic
+	实验二：我只给内核页表的第一个页表项设置为无效页，用户进程的页表不变，没有发生panic
+从而可以确认该异常一定是在进程上下文中发生的，至少是替换了用户进程页表之后发生的；
+
+我们制作了stdlib库，所有用户程序的起点都是_start，_start函数会立即跳转到C语言函数c_start；
+因此尝试在c_start函数上打断点：
+	add-symbol-file ../../programs/shell/shell.elf 0x400000
+	target remote | qemu-system-i386 -hda ./os.bin -S -gdb stdio
+通过两次实验，可以确认异常是在替换成用户进程页表之后，c_start函数之前发生的：
+	实验一：删除将第一个页表项设置成无效的代码，在c_start函数处打断点，执行continue，成功执行到该函数；
+	实验二：恢复将第一个页表项设置成无效的代码，在c_start函数处打断点，执行continue，发生panic；
+在“替换用户进程页表”之后，“c_start函数”之前，访问了0~4KB的内存区域；
+
+进一步实验：
+	add-symbol-file ../kernelfull.o 0x100000
+	target remote | qemu-system-i386 -hda ./os.bin -S -gdb stdio
+在0x107041位置打断点，然后执行continue可以触发该异常；
+异常位置就在 0x107041 到 0x107047 之间；
+
+

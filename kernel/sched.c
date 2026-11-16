@@ -222,10 +222,8 @@ static int task_load_elf(struct task_struct *tsk, char *filename)
 	res = elf_load(&elf_file, filename);
 	if (res < 0)
 		return res;
-	
 	mm->elf_file = elf_file;
-
-	return res;
+	return 0;
 }
 
 static int task_map_elf(struct task_struct *tsk)
@@ -333,6 +331,7 @@ static void task_register_init(struct task_struct *tsk)
 	tsk->registers.ss = USER_DATA_SEGMENT;
 	tsk->registers.cs = USER_CODE_SEGMENT;
 	tsk->registers.esp = KERNEL_PROGRAM_VIRTUAL_STACK_ADDRESS_START;
+	tsk->registers.flags = 0x202;
 }
 
 static void task_terminate_command_argument(struct task_struct* tsk)

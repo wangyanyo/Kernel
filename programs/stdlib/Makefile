@@ -6,10 +6,10 @@ all: ${FILES}
 	i686-elf-ld -m elf_i386 -relocatable ${FILES} -o ./stdlib.elf
 
 ./build/start.asm.o: ./src/start.asm
-	nasm -f elf ./src/start.asm -o ./build/start.asm.o
+	nasm -f elf -g -F dwarf ./src/start.asm -o ./build/start.asm.o
 
 ./build/kernel.asm.o: ./src/kernel.asm
-	nasm -f elf ./src/kernel.asm -o ./build/kernel.asm.o
+	nasm -f elf -g -F dwarf ./src/kernel.asm -o ./build/kernel.asm.o
 
 ./build/stdlib.o: ./src/stdlib.c
 	i686-elf-gcc ${INCLUDES} $(FLAGS) -std=gnu99 -c ./src/stdlib.c -o ./build/stdlib.o

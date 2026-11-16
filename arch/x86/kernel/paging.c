@@ -35,6 +35,9 @@ pgd_t paging_new_pgd(uint8_t flag)
 		offset += PAGING_TOTAL_ENTRIES_PER_TABLE * PAGE_SIZE;
 		pgd[i] = (uint32_t)entry | flag | PAGING_IS_WRITEABLE;
 	}
+	/* 0~4KB是不可访问的，如果不设置这个的话，访问空指针就变成了合法行为 */
+	uint32_t *entry = (uint32_t *)(pgd[0] & PAGE_MASK);
+	entry[0] = 0x00;
 	return pgd;
 }
 
