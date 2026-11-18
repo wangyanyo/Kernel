@@ -1,3 +1,12 @@
+Commit: Fork and Copy on write - Part 9
+Time: 2026/11/19 00:38
+DEV_LOG:
+	修复了内核访问空指针不触发异常中断的问题；
+	修复了内核初始化流程触发缺页中断的问题；
+	修复了内核因为没有初始化链表头，而访问空指针的问题；
+	详细的定位和解决流程可以看 ./develop/log.txt 中的LOG_1；
+	使用两个Patch解决该问题，即当前Patch和上一个Patch：“Update daily”
+
 Commit: Fork and Copy on write - Part 8
 Time: 2026/11/04 23:40
 DEV_LOG:

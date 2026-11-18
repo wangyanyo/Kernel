@@ -1,3 +1,6 @@
+=====================================================================================================================
+LOG_1
+
 之前没有给页表中的第一个页表项设置成无效页，导致内核访问空指针没有报缺页异常；
 但是修复该问题后，出现了一个新的问题：
 用户程序访问了0~4KB的区域-> 触发了缺页异常-> 用户进程终止-> 当前内核中没有其他进程，所以触发了panic；
@@ -11,6 +14,7 @@
 我们制作了stdlib库，所有用户程序的起点都是_start，_start函数会立即跳转到C语言函数c_start；
 因此尝试在c_start函数上打断点：
 	add-symbol-file ../../programs/shell/shell.elf 0x400000
+	add-symbol-file ../kernelfull.o 0x100000
 	target remote | qemu-system-i386 -hda ./os.bin -S -gdb stdio
 通过两次实验，可以确认异常是在替换成用户进程页表之后，c_start函数之前发生的：
 	实验一：删除将第一个页表项设置成无效的代码，在c_start函数处打断点，执行continue，成功执行到该函数；
@@ -22,5 +26,49 @@
 	target remote | qemu-system-i386 -hda ./os.bin -S -gdb stdio
 在0x107041位置打断点，然后执行continue可以触发该异常；
 异常位置就在 0x107041 到 0x107047 之间；
+结论：异常出现的位置是0x107041，也就是：mov edx, [ebx+16] 这条汇编指令，但是该指令是将[ebx+16]的值赋值给寄存器%ebx，
+	而我检查过%ebx寄存器的值，%ebx+16绝对不在0~4KB的范围内，为什么将用户进程的第一个页表项设置成无效后，执行这个命令
+	会报缺页异常啊？
 
+发生缺页异常后，应该阅读寄存器cr2的值，我在idt_handle_exception函数上打断点，应该可以在触发异常中断后查看寄存器cr2的值；
+restore_general_purpose_registers:
+	push ebp
+	mov ebp, esp
+	mov ebx, [ebp+8]        ; ebx = regs指针
+
+	mov edi, [ebx]
+	mov esi, [ebx+4]
+	mov ebp, [ebx+8]
+	mov ebx, [ebx+12]
+	mov edx, [ebx+16]
+	mov ecx, [ebx+20]
+	mov eax, [ebx+24]
+
+	pop ebp
+	ret
+我知道了，这里先把[ebx + 12]的值放进ebx，导致现在ebx的值是0，然后访问了[ebx + 16]，其实访问的是地址0x10，触发缺页中断，
+cr2中的地址就是0x10；
+将这段代码改成：
+	restore_general_purpose_registers:
+	push ebp
+	mov ebp, esp
+	mov eax, [ebp+8]        ; eax = regs指针
+
+	mov edi, [eax]
+	mov esi, [eax+4]
+	mov ebp, [eax+8]
+	mov ebx, [eax+12]
+	mov edx, [eax+16]
+	mov ecx, [eax+20]
+	mov eax, [eax+24]
+
+	pop ebp
+	ret
+内核初始化流程就不会触发缺页异常了；
+
+但是我在shell中想要执行blank.elf，仍然触发了缺页异常；又做了一次实验，无论执行什么都会触发缺页异常；
+首先看看cr2的值：0x0，这是访问空指针了吗？
+经过定位，原因是链表头 mm->vmas_list，没有做初始化操作，因此出现访问空指针的情况，已修复；
+
+=====================================================================================================================
 

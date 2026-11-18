@@ -38,15 +38,15 @@ task_return:
 restore_general_purpose_registers:
 	push ebp
 	mov ebp, esp
-	mov ebx, [ebp+8]        ; ebx = regs指针
+	mov eax, [ebp+8]        ; eax = regs指针
 
-	mov edi, [ebx]
-	mov esi, [ebx+4]
-	mov ebp, [ebx+8]
-	mov ebx, [ebx+12]
-	mov edx, [ebx+16]
-	mov ecx, [ebx+20]
-	mov eax, [ebx+24]
+	mov edi, [eax]
+	mov esi, [eax+4]
+	mov ebp, [eax+8]
+	mov ebx, [eax+12]
+	mov edx, [eax+16]
+	mov ecx, [eax+20]
+	mov eax, [eax+24]
 
 	pop ebp
 	ret

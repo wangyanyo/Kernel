@@ -41,4 +41,6 @@
 
 #define KERNEL_KEYBOARD_BUFFER_SIZE 1024
 
+// #define KERNEL_ENABLE_LOG
+
 #endif

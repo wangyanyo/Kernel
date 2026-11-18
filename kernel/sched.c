@@ -278,6 +278,7 @@ static int task_mm_init(struct task_struct *tsk, char *filename)
 		goto out;
 	}
 	strncpy(mm->exe_path, filename, sizeof(mm->exe_path));
+	INIT_LIST_HEAD(&mm->vmas_list);
 	tsk->mm = mm;
 
 	task_paging_init(tsk);

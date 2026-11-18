@@ -1,0 +1,2 @@
+1、之前的部分代码和log跟随Update daily的patch提上去了，这是不对的，会让我的patch不清晰
+2、每天都要提交patch，但是如果是update daily的patch，那只能修改daily目录下的内容，这点必须注意
