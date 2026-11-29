@@ -18,8 +18,8 @@ struct task_struct *current_task = 0;
 // 简易调度器，就绪队列为一条链表；调度实体为task_struct->se
 LIST_HEAD(ready_queue);
 
-extern void task_return(struct registers* regs);
-extern void restore_general_purpose_registers(struct registers* regs);
+extern void task_return(struct thread_struct* regs);
+extern void restore_general_purpose_registers(struct thread_struct* regs);
 extern void user_registers();
 
 static struct task_struct *task_get_next()
@@ -70,18 +70,18 @@ static int task_page_task(struct task_struct *task)
 
 static void task_save_state(struct task_struct *tsk, struct interrupt_frame *frame)
 {
-	tsk->registers.ip = frame->ip;
-	tsk->registers.cs = frame->cs;
-	tsk->registers.flags = frame->flags;
-	tsk->registers.esp = frame->esp;
-	tsk->registers.ss = frame->ss;
-	tsk->registers.eax = frame->eax;
-	tsk->registers.ebp = frame->ebp;
-	tsk->registers.ebx = frame->ebx;
-	tsk->registers.ecx = frame->ecx;
-	tsk->registers.edi = frame->edi;
-	tsk->registers.edx = frame->edx;
-	tsk->registers.esi = frame->esi;
+	tsk->thread.ip = frame->ip;
+	tsk->thread.cs = frame->cs;
+	tsk->thread.flags = frame->flags;
+	tsk->thread.esp = frame->esp;
+	tsk->thread.ss = frame->ss;
+	tsk->thread.eax = frame->eax;
+	tsk->thread.ebp = frame->ebp;
+	tsk->thread.ebx = frame->ebx;
+	tsk->thread.ecx = frame->ecx;
+	tsk->thread.edi = frame->edi;
+	tsk->thread.edx = frame->edx;
+	tsk->thread.esi = frame->esi;
 }
 
 struct task_struct *task_get(int pid)
@@ -111,7 +111,7 @@ void task_next()
 		panic("No more ready_queue!\n");
 
 	task_switch(next_task);
-	task_return(&next_task->registers);
+	task_return(&next_task->thread);
 }
 
 int task_page()
@@ -127,7 +127,7 @@ int task_run_first_ever_task()
 		panic("task_run_first_ever_task: No current task exists!\n");
 
 	task_switch(current_task);
-	task_return(&current_task->registers);
+	task_return(&current_task->thread);
 	return 0;
 }
 
@@ -186,7 +186,7 @@ out:
 void *task_get_stack_item(struct task_struct *tsk, int index)
 {
 	void *result = 0;
-	uint32_t *sp_ptr = (uint32_t *)tsk->registers.esp;
+	uint32_t *sp_ptr = (uint32_t *)tsk->thread.esp;
 	task_page_task(tsk);
 	result = (void *)sp_ptr[index];
 	kernel_page();
@@ -328,11 +328,11 @@ static void task_stack_free(struct task_struct *tsk)
 
 static void task_register_init(struct task_struct *tsk)
 {
-	tsk->registers.ip = elf_header(tsk->mm->elf_file)->e_entry;
-	tsk->registers.ss = USER_DATA_SEGMENT;
-	tsk->registers.cs = USER_CODE_SEGMENT;
-	tsk->registers.esp = KERNEL_PROGRAM_VIRTUAL_STACK_ADDRESS_START;
-	tsk->registers.flags = 0x202;
+	tsk->thread.ip = elf_header(tsk->mm->elf_file)->e_entry;
+	tsk->thread.ss = USER_DATA_SEGMENT;
+	tsk->thread.cs = USER_CODE_SEGMENT;
+	tsk->thread.esp = KERNEL_PROGRAM_VIRTUAL_STACK_ADDRESS_START;
+	tsk->thread.flags = 0x202;
 }
 
 static void task_terminate_command_argument(struct task_struct* tsk)

@@ -1,5 +1,5 @@
-#ifndef __KERNEL_PAGING_H
-#define __KERNEL_PAGING_H
+#ifndef __ASM_PAGING_H
+#define __ASM_PAGING_H
 
 #include <stdint.h>
 #include <stddef.h>

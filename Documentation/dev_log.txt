@@ -1,3 +1,12 @@
+Commit: Fork and Copy on write - Part 10
+Time: 2026/11/29 22:17
+DEV_LOG:
+	新增了init_task、init_thread_union、init_mm，但是遗留了两个问题：
+	1、Linux内核在编译阶段还创建了初始页表swapper_pg_dir，目前代码是打桩实现；
+	2、虽然在编译阶段创建了初始内核栈init_stack，但是尚未实际使用；
+	当前Patch只保证编译通过，不保证能够实际运行；
+	详细分析可以看 /Documentation/develop/进程生命周期/适配thread_info.md
+
 Commit: Fork and Copy on write - Part 9
 Time: 2026/11/19 00:38
 DEV_LOG:

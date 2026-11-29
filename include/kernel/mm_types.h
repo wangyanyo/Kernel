@@ -1,9 +1,10 @@
 #ifndef __KERNEL_MM_TYPES_H
 #define __KERNEL_MM_TYPES_H
 
-#include "config.h"
-
 #include "asm-x86/paging.h"
+
+#include "kernel/config.h"
+#include "kernel/list.h"
 
 struct vm_area_struct {
 	void *ptr;

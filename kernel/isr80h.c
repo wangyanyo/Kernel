@@ -9,7 +9,7 @@
 #include "kernel/keyboard.h"
 #include "kernel/status.h"
 
-extern void task_return(struct registers* regs);
+extern void task_return(struct thread_struct* regs);
 
 void *isr80h_command0_sum(struct interrupt_frame *frame)
 {
@@ -70,7 +70,7 @@ void *isr80h_command6_process_load_start(struct interrupt_frame *frame)
 		goto out;
 	
 	task_switch(tsk);
-	task_return(&tsk->registers);
+	task_return(&tsk->thread);
 
 out:
 	return (void *)ret;
@@ -104,7 +104,7 @@ void *isr80h_command7_invake_system_command(struct interrupt_frame *frame)
 	if (ret < 0)
 		goto out;
 	
-	task_return(&tsk->registers);
+	task_return(&tsk->thread);
 out:
 	return (void *)ret;
 	

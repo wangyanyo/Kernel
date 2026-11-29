@@ -1,5 +1,5 @@
-#ifndef __ASM_X86_TSS_H
-#define __ASM_X86_TSS_H
+#ifndef __ASM_TSS_H
+#define __ASM_TSS_H
 
 #include <stdint.h>
 

@@ -3,7 +3,7 @@ FILES = ./build/kernel.asm.o ./build/kernel.o ./build/sched.o ./build/heap.o ./b
 	./build/task.asm.o ./build/tss.asm.o ./build/gdt.o ./build/gdt.asm.o \
 	./build/fat16.o ./build/file.o ./build/streamer.o ./build/string.o ./build/pparser.o ./build/disk.o \
 	./build/paging.o ./build/paging.asm.o ./build/kheap.o ./build/io.asm.o ./build/idt.asm.o \
-	./build/idt.o
+	./build/idt.o ./build/init_task.o
 
 INCLUDES = -I./include -I./driver
 FLAGS = -g -ffreestanding -falign-jumps -falign-functions -falign-labels -falign-loops -fstrength-reduce -fomit-frame-pointer -finline-functions -Wno-unused-function -fno-builtin -Werror -Wno-unused-label -Wno-cpp -Wno-unused-parameter -nostdlib -nostartfiles -nodefaultlibs -Wall -O0 -Iinc
@@ -103,6 +103,9 @@ all: ./build/bin/boot.bin ./build/bin/kernel.bin user_programs
 
 ./build/elfloader.o: ./fs/elfloader.c
 	i686-elf-gcc $(INCLUDES) $(FLAGS) -std=gnu99 -c ./fs/elfloader.c -o ./build/elfloader.o
+
+./build/init_task.o: ./arch/x86/kernel/init_task.c
+	i686-elf-gcc $(INCLUDES) $(FLAGS) -std=gnu99 -c ./arch/x86/kernel/init_task.c -o ./build/init_task.o
 
 user_programs:
 	cd ./programs/stdlib && $(MAKE) all

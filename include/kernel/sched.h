@@ -2,29 +2,15 @@
 #define __KERNEL_SCHED_H
 
 #include "asm-x86/paging.h"
+#include "asm-x86/thread_info.h"
+#include "asm-x86/processor.h"
 
-#include "sched.h"
-#include "config.h"
-#include "list.h"
-#include "mm_types.h"
+#include "kernel/sched.h"
+#include "kernel/config.h"
+#include "kernel/list.h"
+#include "kernel/mm_types.h"
 
 struct interrupt_frame;
-
-struct registers {
-	uint32_t edi;
-	uint32_t esi;
-	uint32_t ebp;
-	uint32_t ebx;
-	uint32_t edx;
-	uint32_t ecx;
-	uint32_t eax;
-
-	uint32_t ip;
-	uint32_t cs;
-	uint32_t flags;
-	uint32_t esp;
-	uint32_t ss;
-};
 
 struct command_argument {
 	char argument[512];
@@ -40,6 +26,11 @@ struct sched_entity {
 	struct list_head node;
 };
 
+union thread_union {
+	struct thread_info thread_info;
+	unsigned long stack[THREAD_SIZE/sizeof(long)];
+};
+
 struct task_struct {
 
 	uint16_t id;
@@ -48,7 +39,7 @@ struct task_struct {
 
 	struct mm_struct *mm;
 
-	struct registers registers;
+	struct thread_struct thread;
 
 	struct sched_entity se;
 

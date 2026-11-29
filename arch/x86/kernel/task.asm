@@ -5,10 +5,10 @@ global restore_general_purpose_registers
 global task_return
 global user_registers
 
-; void task_return(struct registers* regs);
+; void task_return(struct thread_struct* regs);
 task_return:
 	mov ebp, esp
-	mov ebx, [ebp+4]        ; ebx = struct registers* regs
+	mov ebx, [ebp+4]        ; ebx = struct thread_struct* regs
 
 	; 构建 iretd 栈帧顺序: SS, ESP, EFLAGS, CS, EIP
 	push dword [ebx+44]     ; SS
@@ -34,7 +34,7 @@ task_return:
 
 	iretd
     
-; void restore_general_purpose_registers(struct registers* regs);
+; void restore_general_purpose_registers(struct thread_struct* regs);
 restore_general_purpose_registers:
 	push ebp
 	mov ebp, esp

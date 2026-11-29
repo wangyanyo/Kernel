@@ -1,5 +1,5 @@
-#ifndef __ASM_X86_H
-#define __ASM_X86_H
+#ifndef __ASM_IDT_H
+#define __ASM_IDT_H
 
 #include <stdint.h>
 
