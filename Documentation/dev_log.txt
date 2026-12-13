@@ -1,3 +1,9 @@
+Commit: Fork and Copy on write - Part 11
+Time: 2026/12/13 23:18
+DEV_LOG:
+	分析了Linux内核的初始页目录swapper_pg_dir相关的代码
+	详细分析可以看 /Documentation/develop/进程生命周期/适配thread_info.md
+
 Commit: Fork and Copy on write - Part 10
 Time: 2026/11/29 22:17
 DEV_LOG:
