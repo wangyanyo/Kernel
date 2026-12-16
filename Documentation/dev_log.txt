@@ -1,3 +1,9 @@
+Commit: Fork and Copy on write - Part 12
+Time: 2026/12/17 00:09
+DEV_LOG:
+	分析了Linux内核地址空间直接映射的创建时机，以及写时复制的实现机制；
+	详细分析可以看 /Documentation/develop/进程生命周期/适配thread_info.md
+
 Commit: Fork and Copy on write - Part 11
 Time: 2026/12/13 23:18
 DEV_LOG:
